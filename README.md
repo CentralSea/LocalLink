@@ -25,7 +25,7 @@ This project focuses on creating a convenient mobile experience and connecting u
 
 ## Screenshots
 
-*Screenshots coming soon.*
+![Ảnh Demo](https://github.com/CentralSea/LocalLink/blob/master/Screenshot_20261229_041827.jpg)
 
 <!-- Add screenshots here when available -->
 
