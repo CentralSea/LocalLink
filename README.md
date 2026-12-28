@@ -112,7 +112,7 @@ Generated APK files:
 
 Get the latest Android release:
 
-**[Download LocalLink](https://github.com/USERNAME/LocalLink/releases)**
+**[Download LocalLink]([https://github.com/USERNAME/LocalLink/releases](https://github.com/CentralSea/LocalLink/releases/tag/v1.0.0))**
 
 1. Open the Releases page.
 2. Download the latest `.apk` file.
