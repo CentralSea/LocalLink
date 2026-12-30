@@ -3,6 +3,7 @@ import { View, Text, TextInput, Pressable, Modal, Animated, PanResponder, Scroll
 import { LinearGradient } from "expo-linear-gradient";
 import { useApp, AREAS, fmt, stL, FLOW, FLOWL, toast } from "./store";
 import { C, s, Screen, Card, Btn, Pill, Meta, Safety } from "./ui";
+import { ProofList, ProofSubmit } from "./Proof";
 
 const ask = (t, b, f) => Alert.alert(t, b, [{ text: "Quay lại", style: "cancel" }, { text: "Xác nhận", onPress: f }]);
 const ReqCard = ({ q, onPress }) => (
@@ -61,6 +62,7 @@ export function Detail({ route }) {
         <Meta>{q.area} · {q.date} · {q.head} người</Meta>
         <Text style={{ fontWeight: "800" }}>{fmt(q.reward)}/{q.unit}</Text>
         <Meta>{q.helper ? "Người nhận: " + q.helper : "Chưa có helper nhận"}</Meta>
+        {q.proof?.length ? (<><Text style={s.lab}>Minh chứng từ helper</Text><ProofList files={q.proof} /></>) : null}
         {q.status === "Awaiting confirmation" && (<>
           <Btn kind="grn" t="Xác nhận hoàn thành" onPress={() => ask("Xác nhận hoàn thành?", "Thanh toán chỉ là mock.", () => { confirm(q.id); toast("Đã xác nhận hoàn thành"); })} />
           <Btn kind="red" t="Mở khiếu nại" onPress={() => ask("Mở khiếu nại?", "Admin sẽ xem xét case này.", () => { dispute(q.id); toast("Đã mở khiếu nại"); })} />
@@ -179,10 +181,10 @@ export function Jobs() {
 
 export function Mine() {
   const { S, advance } = useApp(), L = S.reqs.filter((q) => S.mine.includes(q.id));
-  const nx = { Accepted: ["In progress", "Bắt đầu làm"], "In progress": ["Awaiting confirmation", "Báo đã xong (kèm minh chứng mẫu)"] };
+  const nx = { Accepted: ["In progress", "Bắt đầu làm"] };
   return (
     <Screen title="Việc của tôi">
-      {L.length ? L.map((q) => (<View key={q.id}><ReqCard q={q} />{nx[q.status] && <Btn t={nx[q.status][1]} onPress={() => { advance(q.id, nx[q.status][0], nx[q.status][1]); toast("Đã cập nhật: " + stL(nx[q.status][0])); }} />}</View>)) : <Meta>Bạn chưa nhận việc nào. Mở tab Tìm việc để bắt đầu.</Meta>}
+      {L.length ? L.map((q) => (<View key={q.id}><ReqCard q={q} />{nx[q.status] && <Btn t={nx[q.status][1]} onPress={() => { advance(q.id, nx[q.status][0], nx[q.status][1]); toast("Đã cập nhật: " + stL(nx[q.status][0])); }} />}{q.status === "In progress" && <ProofSubmit onSubmit={(files) => { advance(q.id, "Awaiting confirmation", "Báo đã xong (kèm minh chứng)", files); toast("Đã gửi minh chứng"); }} />}</View>)) : <Meta>Bạn chưa nhận việc nào. Mở tab Tìm việc để bắt đầu.</Meta>}
     </Screen>
   );
 }
@@ -210,7 +212,7 @@ export function Disp() {
   const { S, closeDispute } = useApp();
   return (
     <Screen title="Khiếu nại">
-      {S.disputes.length ? S.disputes.map((d, i) => (<Card key={i}><Text style={{ fontWeight: "700", color: C.navy }}>{(S.reqs.find((q) => q.id === d.id) || {}).title || "Yêu cầu đã ẩn"}</Text><Meta>{d.reason}</Meta><Pill t={d.st} st={d.st === "Đã đóng" ? "Completed" : "Published"} />{d.st !== "Đã đóng" && <Btn kind="sec" t="Đóng case" onPress={() => { closeDispute(i); toast("Đã đóng case"); }} />}</Card>)) : <Meta>Không có khiếu nại nào.</Meta>}
+      {S.disputes.length ? S.disputes.map((d, i) => (<Card key={i}><Text style={{ fontWeight: "700", color: C.navy }}>{(S.reqs.find((q) => q.id === d.id) || {}).title || "Yêu cầu đã ẩn"}</Text><Meta>{d.reason}</Meta><ProofList files={S.reqs.find((q) => q.id === d.id)?.proof || []} /><Pill t={d.st} st={d.st === "Đã đóng" ? "Completed" : "Published"} />{d.st !== "Đã đóng" && <Btn kind="sec" t="Đóng case" onPress={() => { closeDispute(i); toast("Đã đóng case"); }} />}</Card>)) : <Meta>Không có khiếu nại nào.</Meta>}
     </Screen>
   );
 }
