@@ -34,7 +34,7 @@ export function Provider({ children }) {
     reset: () => set(seed()),
     addReq: (q) => up((n) => { n.reqs.unshift({ ...q, id: Date.now(), status: "Published", log: [["Requester", "Đăng yêu cầu"]] }); lg(n, "Đăng: " + q.title); }),
     accept: (id) => { let ok = true; up((n) => { const q = find(n, id); if (q.status !== "Published") { ok = false; return; } q.status = "Accepted"; q.helper = "Bạn"; q.log.push(["Helper", "Nhận việc"]); n.mine.push(id); lg(n, "Nhận việc: " + q.title); }); return ok; },
-    advance: (id, s, t) => up((n) => { const q = find(n, id); q.status = s; q.log.push(["Helper", t]); lg(n, t + ": " + q.title); }),
+    advance: (id, s, t, proof) => up((n) => { const q = find(n, id); q.status = s; if (proof) q.proof = proof; q.log.push(["Helper", t]); lg(n, t + ": " + q.title); }),
     confirm: (id) => up((n) => { const q = find(n, id); q.status = "Completed"; q.log.push(["Requester", "Xác nhận hoàn thành"]); lg(n, "Xác nhận: " + q.title); }),
     dispute: (id) => up((n) => { const q = find(n, id); q.status = "Disputed"; q.log.push(["Requester", "Mở khiếu nại"]); n.disputes.push({ id, reason: "Chưa hài lòng kết quả", st: "Mới" }); lg(n, "Khiếu nại: " + q.title); }),
     rate: (id, r) => up((n) => { find(n, id).rated = r; }),
